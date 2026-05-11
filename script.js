@@ -100,6 +100,64 @@ const populateTestimonials = () => {
     });
 };
 
+// ===== COUNTER ANIMATION =====
+let countersAnimated = false;
+
+function animateCounters() {
+    const counters = document.querySelectorAll('.stat-number');
+    const speed = 200; // Animation speed
+    
+    counters.forEach(counter => {
+        const target = parseFloat(counter.getAttribute('data-target'));
+        const increment = target / speed;
+        let current = 0;
+        
+        const updateCounter = () => {
+            current += increment;
+            
+            if (current < target) {
+                if (target % 1 !== 0) {
+                    // For decimal numbers like 4.9
+                    counter.textContent = current.toFixed(1);
+                } else {
+                    // For whole numbers
+                    counter.textContent = Math.ceil(current);
+                }
+                requestAnimationFrame(updateCounter);
+            } else {
+                // Set final value
+                if (target % 1 !== 0) {
+                    counter.textContent = target.toFixed(1);
+                } else {
+                    counter.textContent = Math.ceil(target);
+                }
+            }
+        };
+        
+        updateCounter();
+    });
+}
+
+// Check if trust bar is in viewport
+function isTrustBarInViewport() {
+    const trustBar = document.querySelector('.trust-bar');
+    if (!trustBar) return false;
+    
+    const rect = trustBar.getBoundingClientRect();
+    return (
+        rect.top <= window.innerHeight &&
+        rect.bottom >= 0
+    );
+}
+
+// Scroll event listener for counter animation
+window.addEventListener('scroll', () => {
+    if (!countersAnimated && isTrustBarInViewport()) {
+        animateCounters();
+        countersAnimated = true;
+    }
+});
+
 // Initialize testimonials when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     console.log('DOM Content Loaded');
